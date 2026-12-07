@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Calendar 2027</title>
+<style>
+:root{color-scheme:light}
+body{background:#fff;color:#000;font-family:"Times New Roman",Times,serif;margin:0;padding:16px;text-align:center}
+h1{margin:0 0 4px;font-size:34px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center;margin:10px 0}
+.bar button{font:inherit;font-size:20px;padding:2px 14px;border:1px solid #888;background:#f2f2f2;color:#000;cursor:pointer}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar select{font:inherit;font-size:16px;padding:3px 6px;color:#000;background:#fff;border:1px solid #888}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:15px;margin-bottom:10px}
+.legend span i{display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:-2px;margin-right:5px}
+.hackathon{background:#f4a460}.conference{background:#6495ed}.community{background:#dda0dd}
+table{border-collapse:separate;border-spacing:2px;margin:0 auto;width:100%;max-width:980px;table-layout:fixed}
+th,td{border:1px solid #888;color:#000}
+th{padding:6px 0;background:#fff;font-size:17px}
+td{height:120px;vertical-align:top;text-align:left;padding:2px 3px;background:#fff;font-size:16px;overflow:hidden}
+td.blank{background:#808080}
+td.wkend{background:#faebd7}
+td .e{font-size:13px;line-height:1.2;margin-top:2px;padding:1px 2px;word-wrap:break-word}
+td .e a{color:#000}
+td .city{display:block;font-size:11px;font-style:italic}
+.list{max-width:980px;margin:22px auto 0;text-align:left}
+.list h2{font-size:22px;margin:0 0 8px}
+.list ul{margin:0;padding-left:20px}
+.list li{margin-bottom:8px}
+.list small{display:block;color:#444}
+a{color:#00e}
+@media (max-width:700px){td{height:74px;font-size:12px}td .e{font-size:10px}td .city{display:none}th{font-size:12px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<div class="bar">
+  <button id="prev" aria-label="Previous month">‹</button>
+  <label>City: <select id="city"></select></label>
+  <button id="next" aria-label="Next month">›</button>
+</div>
+<div class="legend">
+  <span><i class="hackathon"></i>Hackathon</span>
+  <span><i class="conference"></i>Conference</span>
+  <span><i class="community"></i>Community</span>
+</div>
+<table id="cal"></table>
+<div class="list"><h2 id="listTitle"></h2><ul id="list"></ul></div>
+
+<script>
+// Edit this list to add or change events. Dates are YYYY-MM-DD.
+const DEV='https://dev.events/AS/IN/tech';
+const EVENTS=[
+ {n:'KIIT Hackathon: Empowering Rural India',c:'Bhubaneswar',s:'2027-01-07',e:'2027-01-07',t:'hackathon',v:'KIIT Deemed to be University. Shortlisted teams only.',u:'https://icdcit.kiit.ac.in/4th-hackathon-compilation-2027/'},
+ {n:'AICNI Goa AI Hackathon',c:'Goa',s:'2027-01-09',e:'2027-01-10',t:'hackathon',v:'24 hours, in person, beachside venue to be announced. Teams of 2 to 4.',u:'https://internshala.com/competitions/?p=13705'},
+ {n:'AFTERHOURS.exe',c:'Hyderabad',s:'2027-01-22',e:'2027-01-23',t:'hackathon',v:'CBIT. Overnight, 24 hours. Registration closes 5 Jan.',u:'https://internshala.com/competitions/?p=13888'},
+ {n:'DrupalAsia Connect India',c:'Mumbai',s:'2027-01-28',e:'2027-01-30',t:'conference',v:'Drupal and web community.',u:DEV},
+ {n:'QA Summit Hyderabad',c:'Hyderabad',s:'2027-01-30',e:'2027-01-30',t:'conference',v:'Software testing and QA.',u:DEV},
+ {n:'F.E.X Edition 1',c:'Vijayawada',s:'2027-01-30',e:'2027-01-30',t:'conference',v:'First edition.',u:DEV},
+ {n:'INCURSION 2027',c:'Pune',s:'2027-01-30',e:'2027-01-31',t:'hackathon',v:'Dr. D. Y. Patil Institute of Technology. 24 hours, offline grand finale.',u:'https://happeningnext.com/event/incursion-2027-eid1ar5c0c6f8'},
+ {n:'IdentityShield 2027',c:'Pune',s:'2027-02-05',e:'2027-02-06',t:'conference',v:'Identity and security conference.',u:DEV},
+ {n:'WordCamp Pune',c:'Pune',s:'2027-02-06',e:'2027-02-07',t:'community',v:'WordPress community.',u:DEV},
+ {n:'HackIndia Chennai Overdrive',c:'Chennai',s:'2027-02-11',e:'2027-02-12',t:'hackathon',v:'Muthayammal Engineering College, Tamil Nadu. Free, teams of 2 to 4.',u:'https://internshala.com/competitions/?p=13848'},
+ {n:'WordCamp Mumbai',c:'Mumbai',s:'2027-02-13',e:'2027-02-13',t:'community',v:'WordPress community.',u:DEV},
+ {n:'Digital Transformation Summit India',c:'Mumbai',s:'2027-02-24',e:'2027-02-24',t:'conference',v:'Enterprise technology summit.',u:DEV},
+ {n:'Nullcon Goa',c:'Goa',s:'2027-02-24',e:'2027-02-28',t:'conference',v:'Security conference.',u:DEV},
+ {n:'Great International Developer Summit (GIDS)',c:'Bengaluru',s:'2027-04-27',e:'2027-04-30',t:'conference',v:'Software architecture and developer talks.',u:'https://dev.events/AS/IN/Bengaluru/tech'},
+ {n:'GITEX AI India',c:'Bengaluru',s:'2027-06-02',e:'2027-06-04',t:'conference',v:'Artificial intelligence conference.',u:'https://dev.events/AS/IN/Bengaluru/tech'},
+ {n:'AIM GCC Summit Goa',c:'Goa',s:'2027-06-18',e:'2027-06-20',t:'conference',v:'Global capability centres summit.',u:DEV},
+ {n:'Open Nexus India',c:'Bengaluru',s:'2027-09-09',e:'2027-09-10',t:'conference',v:'Open source conference.',u:'https://dev.events/AS/IN/Bengaluru/tech'},
+ // Devfolio hackathons. Start date only; end dates and offline cities not confirmed yet.
+ {n:'Winter of Code 6.0',c:'Online',s:'2027-01-10',e:'2027-01-10',t:'hackathon',v:'Online. No theme restrictions. Start date only.',u:'https://woc6.devfolio.co/'},
+ {n:'Goa Buildathon 27',c:'Goa',s:'2027-01-16',e:'2027-01-17',t:'hackathon',v:'36-hour offline hackathon. Teams of 2 to 4. Free to enter.',u:'https://goa-buildathon.devfolio.co/'},
+ {n:'Hacksprint 3.0',c:'Online',s:'2027-02-05',e:'2027-02-05',t:'hackathon',v:'Online. No theme restrictions. 500+ participating. Start date only.',u:'https://hacksprint-3.devfolio.co/'},
+ // From organiser posts on Instagram and LinkedIn. Confirm with the organiser.
+ {n:'GHCI 27 AI Hackathon: Grand Finale',c:'Bengaluru',s:'2027-01-20',e:'2027-01-20',t:'hackathon',v:'KTPO, for women and allies in tech. Free to enter. Finalists announced 11 Jan.'},
+ {n:'HACKNOVA 2027',c:'Navi Mumbai',s:'2027-02-06',e:'2027-02-07',t:'hackathon',v:'BVDU Department of Management Studies. 36 hours, 6 challenges, prize pool 1.45 lakh. Dates are from a separate post by the same department.'},
+ {n:'HackArena 2027: Grand Finale',c:'Bengaluru',s:'2027-06-19',e:'2027-06-20',t:'hackathon',v:'36 hours. Campus rounds run 10 Feb to 25 Apr at colleges before the finale.'},
+ // Bengaluru, January 2027
+ {n:'AI Builder Summit',c:'Bengaluru',s:'2027-01-08',e:'2027-01-08',t:'conference',v:'Organised by The Gen Academy, with OpenAI as title sponsor.',u:'https://x.com/bengalurupost1/status/2129836231760736443'},
+ {n:'AI India Expo 2027',c:'Bengaluru',s:'2027-01-11',e:'2027-01-13',t:'conference',v:'KTPO. AI/ML, IT solutions, robotics, drones and emerging tech.',u:'https://www.facebook.com/indianexhibitionservice/posts/-introducing-ai-india-expo-2027a-powerful-new-business-platform-bringing-togethe/1489176919894394/'},
+ {n:'ICDMAI 2027',c:'Bengaluru',s:'2027-01-15',e:'2027-01-17',t:'conference',v:'CHRIST University. Data management, analytics and innovation: big data, ML, cloud, NLP, computer vision, cybersecurity.',u:'https://icdmai.org/'},
+ {n:'GHCI 27',c:'Bengaluru',s:'2027-01-20',e:'2027-01-22',t:'conference',v:'KTPO. AnitaB.org India conference on women in computing and technology.',u:'https://ghci.anitabindia.org/'},
+ {n:'ICIITCEE 2027',c:'Bengaluru',s:'2027-01-21',e:'2027-01-22',t:'conference',v:'BNM Institute of Technology. Intelligent and innovative technologies in computing, electrical and electronics engineering.',u:'https://iitcee2027.bnmit.in/'},
+ {n:'IMTEX 2027',c:'Bengaluru',s:'2027-01-21',e:'2027-01-27',t:'conference',v:'Bangalore International Exhibition Centre (BIEC). Machine tool and manufacturing technology exhibition.',u:'https://www.facebook.com/industrial.chaupal.2025/videos/imtex-2027-international-machine-tool-manufacturing-technology-exhibition-bengal/1073146052431085/'},
+ {n:'AI and You: Bengaluru',c:'Bengaluru',s:'2027-01-23',e:'2027-01-23',t:'community',v:'Prestige Ferns Galaxy, Bellandur. TechNexus community event on applied AI, agents and responsible AI.',u:'https://techsnap.in/events/ai-and-you-bengaluru-6fda4aa7'},
+ {n:'ITechLaw 2027 APAC Conference',c:'Bengaluru',s:'2027-01-28',e:'2027-01-29',t:'conference',v:'The Ritz-Carlton. AI, data, privacy, digital regulation and governance.',u:'https://www.itechlaw.org/event/2027-apac-conference/'},
+ // Mumbai, January 2027
+ {n:'ICETCI 2027',c:'Mumbai',s:'2027-01-10',e:'2027-01-10',t:'conference',v:'3rd International Conference on Emerging Technologies and Computing Innovations. Hybrid.',u:'https://www.icetci.in/'},
+ {n:'Grand E-Com AI Summit 2027',c:'Mumbai',s:'2027-01-16',e:'2027-01-16',t:'conference',v:'Radisson Mumbai Andheri MIDC, 9:00 AM to 5:00 PM.',u:'https://in.bookmyshow.com/events/grand-ai-e-com-summit-2027-mumbai/ET00523405'},
+ {n:'IBA 22nd Annual Technology Conference, Expo and Citation',c:'Mumbai',s:'2027-01-16',e:'2027-01-16',t:'conference',v:'Trident, Nariman Point, from 9:00 AM.',u:'https://www.iba.org.in/citations2026/'},
+ {n:'WCACAS 2027',c:'Mumbai',s:'2027-01-20',e:'2027-01-20',t:'conference',v:'Control and automation conference. In person.'},
+ {n:'E-Summit',c:'Mumbai',s:'2027-01-21',e:'2027-01-22',t:'conference',v:'10:00 AM IST on 21 Jan to 6:00 PM IST on 22 Jan.',u:'https://techsnap.in/events/e-summit-b39ce534'},
+ {n:'International Conference on Blockchain Technologies and Big Data',c:'Mumbai',s:'2027-01-23',e:'2027-01-23',t:'conference',v:'Academic conference.'},
+ // Chennai, January 2027
+ {n:'IIT Madras Institute Open House 2027',c:'Chennai',s:'2027-01-02',e:'2027-01-04',t:'community',v:'100+ research labs and about 80 tech and innovation stalls open to visitors.'},
+ {n:'ICCIDS 2027',c:'Chennai',s:'2027-01-06',e:'2027-01-08',t:'conference',v:'10th International Conference on Computational Intelligence and Data Science. Technically sponsored by IEEE Madras Section.',u:'https://easychair.org/cfp/iccids2027'},
+ {n:'ICEAIR 2027',c:'Chennai',s:'2027-01-10',e:'2027-01-11',t:'conference',v:'Electronics, Artificial Intelligence and Robotics. Abstract deadline 21 Dec 2026.',u:'https://www.allconferencealert.com/conference/electronics-artificial-intelligence-and-robotics-chennai-india-jan-2027-3176599'},
+ {n:'CII Summit on Viksit Bharat: Nuclear India',c:'Chennai',s:'2027-01-21',e:'2027-01-22',t:'conference',v:'With StartupTN. Summit and exposition at Radisson Blu Hotels and Suites GRT near Chennai Airport. Day 2 is a technical visit to IGCAR.'},
+ {n:'National Conference on Recent Innovations in Science, Engineering and Technology',c:'Chennai',s:'2027-01-23',e:'2027-01-23',t:'conference',v:'Registration closes 8 Jan 2027.',u:'https://www.nationalconference.org.in/conferences/national-conference-on-recent-innovations-in-science-engineering-and-technology-chennai-india-23rd-january-2027/'},
+ {n:'ICAIH 2027',c:'Chennai',s:'2027-01-27',e:'2027-01-28',t:'conference',v:'International Conference on Artificial Intelligence in Healthcare. Chennai Trade Centre, Nandambakkam.',u:'https://events.docthub.com/icaih-2027-E2034'}
+].sort((a,b)=>a.s.localeCompare(b.s));
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TYPE={hackathon:'Hackathon',conference:'Conference',community:'Community'};
+let month=0,city='all';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=(m,d)=>`2027-${pad(m+1)}-${pad(d)}`;
+const part=s=>({m:+s.slice(5,7)-1,d:+s.slice(8,10)});
+function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;}
+function shown(){return EVENTS.filter(e=>city==='all'||e.c===city);}
+function label(e){return e.n;}
+function link(e,box){if(e.u){const a=el('a',null,e.n);a.href=e.u;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}else box.append(document.createTextNode(e.n));}
+
+function render(){
+  $('title').textContent=`${MN[month]} 2027`;
+  $('prev').disabled=month===0;$('next').disabled=month===11;
+  const evs=shown(),t=$('cal');t.textContent='';
+  const head=el('tr');['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach(d=>{const th=el('th',null,window.innerWidth<700?d.slice(0,3):d);head.append(th);});t.append(head);
+  const first=new Date(Date.UTC(2027,month,1)).getUTCDay(),days=new Date(Date.UTC(2027,month+1,0)).getUTCDate();
+  const cells=Math.ceil((first+days)/7)*7;let row;
+  for(let i=0;i<cells;i++){
+    if(i%7===0){row=el('tr');t.append(row);}
+    const d=i-first+1,td=el('td');
+    if(d<1||d>days){td.className='blank';row.append(td);continue;}
+    const k=key(month,d),on=evs.filter(e=>e.s<=k&&e.e>=k),dow=i%7;
+    if(dow===0||dow===6)td.className='wkend';
+    td.append(document.createTextNode(d));
+    if(on.length===1){td.className=on[0].t;}
+    on.forEach(e=>{
+      const div=el('div','e'+(on.length>1?' '+e.t:''));
+      link(e,div);
+      if(city==='all'){div.append(el('span','city',e.c));}
+      td.append(div);
+    });
+    row.append(td);
+  }
+  // list
+  const inMonth=evs.filter(e=>part(e.s).m<=month&&part(e.e).m>=month);
+  $('listTitle').textContent=`Events in ${MN[month]} (${inMonth.length})`;
+  const ul=$('list');ul.textContent='';
+  if(!inMonth.length)ul.append(el('li',null,'No events listed for this month.'));
+  inMonth.forEach(e=>{
+    const a=part(e.s),b=part(e.e),M=MN[a.m].slice(0,3);
+    const range=e.s===e.e?`${M} ${a.d}`:(a.m===b.m?`${M} ${a.d}–${b.d}`:`${M} ${a.d} – ${MN[b.m].slice(0,3)} ${b.d}`);
+    const li=el('li');const b1=el('b',null,range+' · ');li.append(b1);link(e,li);
+    li.append(document.createTextNode(` (${e.c}, ${TYPE[e.t]})`));
+    if(e.v)li.append(el('small',null,e.v));
+    ul.append(li);
+  });
+}
+const sel=$('city');
+const cities=[...new Set(EVENTS.map(e=>e.c))].sort();
+[['all','All cities'],...cities.map(c=>[c,c])].forEach(([v,l])=>{const o=el('option',null,l);o.value=v;sel.append(o);});
+sel.onchange=()=>{city=sel.value;render();};
+$('prev').onclick=()=>{if(month>0){month--;render();}};
+$('next').onclick=()=>{if(month<11){month++;render();}};
+window.addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>
